@@ -65,40 +65,55 @@ export default function Admin() {
             <div className="p-8 bg-gray-50 min-h-screen">
                 <h1 className="text-2xl font-bold mb-6">Panel de Administración</h1>
 
-                {/* Filtrador Global */}
-                <div className="mb-6">
-                    <label className="mr-2 font-medium">Filtrar por tema:</label>
-                    <select onChange={(e) => setFiltro(e.target.value)} className="p-2 border rounded">
-                        {temas.map(t => <option key={t} value={t}>{t}</option>)}
-                    </select>
+                <div className="flex flex-wrap items-center gap-4 mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div className="flex items-center gap-2">
+                        <label className="font-semibold text-gray-700">Filtrar:</label>
+                        <select
+                            onChange={(e) => setFiltro(e.target.value)}
+                            className="p-2 border rounded-md border-gray-300 outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            {temas.map(t => <option key={t} value={t}>{t}</option>)}
+                        </select>
+                    </div>
+
+                    <button
+                        onClick={async () => { await supabase.auth.signOut(); navigate('/login'); }}
+                        className="ml-auto bg-red-500 hover:bg-red-600 text-white font-medium px-4 py-2 rounded-md transition-all duration-200 shadow-sm"
+                    >
+                        Cerrar sesión
+                    </button>
                 </div>
 
                 <div className="space-y-4">
                     {preguntasFiltradas.map((p) => (
-                        <div key={p.id} className="bg-white p-4 rounded-lg shadow flex justify-between items-center border-l-4 border-blue-600">
-                            <div>
-                                <p className="text-gray-800">{p.contenido}</p>
-                                <span className="text-xs text-gray-400">{new Date(p.creado_en).toLocaleDateString()}</span>
+                        <div key={p.id} className="bg-white p-4 rounded-lg shadow border-l-4 border-blue-600 flex flex-col md:flex-row justify-between items-center gap-4">
+                            {/* Lado izquierdo: Pregunta y Fecha */}
+                            <div className="w-full md:w-2/3">
+                                <p className="text-gray-800 text-lg font-medium">{p.contenido}</p>
+                                <span className="text-xs text-gray-400">
+                                    {p.creado_en ? new Date(p.creado_en).toLocaleDateString() : 'Fecha no disponible'}
+                                </span>
                             </div>
 
-                            {/* Select para clasificar */}
-                            <select
-                                value={p.tema || 'Pendiente'}
-                                onChange={(e) => cambiarTema(p.id, e.target.value)}
-                                className="ml-4 p-2 border rounded bg-gray-50"
-                            >
-                                {temas.filter(t => t !== 'Todos').map(t => (
-                                    <option key={t} value={t}>{t}</option>
-                                ))}
-                            </select>
+                            {/* Lado derecho: Select y Botón */}
+                            <div className="w-full md:w-auto flex items-center gap-3">
+                                <select
+                                    value={p.tema || 'Pendiente'}
+                                    onChange={(e) => cambiarTema(p.id, e.target.value)}
+                                    className="p-2 border rounded bg-gray-50 flex-grow"
+                                >
+                                    {temas.filter(t => t !== 'Todos').map(t => (
+                                        <option key={t} value={t}>{t}</option>
+                                    ))}
+                                </select>
 
-                            <button
-                                onClick={() => eliminarPregunta(p.id)}
-                                className="bg-red-600 text-white px-3 py-2 rounded hover:bg-red-700 transition"
-                                title="Eliminar pregunta"
-                            >
-                                🗑️
-                            </button>
+                                <button
+                                    onClick={() => eliminarPregunta(p.id)}
+                                    className="bg-red-600 text-white px-3 py-2 rounded hover:bg-red-700 transition"
+                                >
+                                    🗑️
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
