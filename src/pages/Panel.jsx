@@ -38,6 +38,21 @@ export default function Admin() {
         ? preguntas
         : preguntas.filter(p => (p.tema || 'Pendiente') === filtro);
 
+    const eliminarPregunta = async (id) => {
+        if (window.confirm("¿Estás seguro de que quieres eliminar esta pregunta?")) {
+            const { error } = await supabase
+                .from('preguntas')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert("Error al eliminar: " + error.message);
+            } else {
+                fetchPreguntas(); // Refrescamos la tabla
+            }
+        }
+    };
+
     return (
         <>
             <section className="bg-blue-300">
@@ -76,6 +91,14 @@ export default function Admin() {
                                     <option key={t} value={t}>{t}</option>
                                 ))}
                             </select>
+
+                            <button
+                                onClick={() => eliminarPregunta(p.id)}
+                                className="bg-red-600 text-white px-3 py-2 rounded hover:bg-red-700 transition"
+                                title="Eliminar pregunta"
+                            >
+                                🗑️
+                            </button>
                         </div>
                     ))}
                 </div>
